@@ -29,9 +29,9 @@ jobs:
       - name: Smoke test the API container
         run: |
           docker build -t stairsignal .
-          docker run --rm -d --name motion -p 127.0.0.1:8091:8000 stairsignal
-          trap "docker stop motion" EXIT
-          curl --fail --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:8091/health
+          docker run -d --name motion -p 127.0.0.1:8091:8000 stairsignal
+          trap 'docker logs motion && docker rm -f motion' EXIT
+          python check_container.py
       - run: cp -R site dist
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
