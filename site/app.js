@@ -1,0 +1,144 @@
+'use strict'
+const $=id=>document.getElementById(id)
+const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
+const count=n=>n.toLocaleString('en-US')
+const percent=x=>(100*x).toFixed(2)+'%'
+const auc=x=>x.toFixed(6)
+const glyph=(kind,attrs)=>{
+  const item=document.createElementNS('http://www.w3.org/2000/svg',kind)
+  for(const [name,val] of Object.entries(attrs)) item.setAttribute(name,val)
+  return item
+}
+function plot(id,data,offset){
+  const svg=$(id), axes=[0,1,2].map(i=>data.map(row=>row[i+offset]))
+  const extent=Math.max(.01,Math.ceil(Math.max(...axes.flat().map(Math.abs))*10)/10)
+  const x=i=>42+574*i/127, y=v=>61-51*v/extent
+  svg.replaceChildren()
+  for(let i=0;i<=8;i++){
+    const at=42+574*i/8
+    svg.append(glyph('path',{d:'M'+at+' 10 V112',stroke:'#324066'}))
+  }
+  for(const tick of [-extent,0,extent]){
+    const axis=glyph('text',{x:35,y:y(tick)+4,fill:'#b9c6e8','font-size':'12','text-anchor':'end'})
+    axis.textContent=tick.toFixed(1)
+    svg.append(axis,glyph('path',{d:'M42 '+y(tick)+' H616',stroke:tick===0?'#68799b':'#324066'}))
+  }
+  axes.forEach((points,i)=>svg.append(glyph('polyline',{
+    points:points.map((v,k)=>x(k).toFixed(1)+','+y(v).toFixed(2)).join(' '),
+    stroke:['#89f1d4','#ffbc86','#93acff'][i],fill:'none','stroke-width':1.55,
+    'stroke-linejoin':'round','vector-effect':'non-scaling-stroke'
+  })))
+}
+function tile(id,label,value){
+  const tile=el('div',label)
+  tile.append(el('b',value))
+  $(id).append(tile)
+}
+function bar(id,name,value,label,active){
+  const row=el('div',''),rail=el('div',''),line=el('i','')
+  row.className='bar'+(active?' active':'')
+  rail.className='rail';line.style.width=100*value+'%'
+  rail.append(line); row.append(el('span',name),rail,el('b',label))
+  $(id).append(row)
+}
+function evaluation(test,dev,audit){
+  $('population').textContent='Tested on '+count(test.windows)+' walking windows from '+test.participants+
+    ' people excluded from training. The model and threshold were frozen using '+dev.training.participants+' other volunteers.'
+  for(const [key,value] of [['ROC-AUC',auc(test.roc_auc)],['Accuracy',percent(test.accuracy)],['Stair recall',percent(test.recall)],['Specificity',percent(test.specificity)]]) tile('metrics',key,value)
+  const table=el('table','')
+  const values=[['Recorded ↓','Level forecast','Stairs forecast'],['Level walking',test.tn,test.fp],['Stairs',test.fn,test.tp]]
+  values.forEach((row,i)=>{
+    const tr=el('tr','')
+    row.forEach((value,j)=>{
+      const c=el(i&&j?'td':'th',value)
+      if(i===j) c.className='right'
+      if(!i||!j) c.scope=i?'row':'col'
+      tr.append(c)
+    })
+    table.append(tr)
+  })
+  $('matrix').append(table)
+  $('misses').textContent='At the fixed threshold of '+test.threshold.toFixed(3)+', the classifier missed '+
+    test.fn+' of '+test.stairs+' stair windows and flagged '+test.fp+' of '+test.level+' level windows as stairs. The recordings overlap, so adjacent windows are related.'
+  for(const r of audit.rotations) bar('rotation',(r.degrees>0?'+':'')+r.degrees+'°',r.accuracy,percent(r.accuracy),!r.degrees)
+  for(const r of dev.candidates) bar('selection',r.name,r.person_auc,auc(r.person_auc),r.name===dev.selected)
+  $('caveat').textContent='The model ranked '+count(audit.pairs-audit.reversed)+' of '+count(audit.pairs)+
+    ' stair–level pairs correctly. The participant bootstrap interval for ROC-AUC was '+auc(test.roc_auc_interval[0])+
+    ' to '+auc(test.roc_auc_interval[1])+'. With just nine test volunteers using the same device and protocol, that narrow interval cannot establish performance in everyday use.'
+  function update(original){
+    const a=dev.training, level=+$('threshold').value
+    const [tp,fp]=original?[a.tp,a.fp]:dev.operating_points[level]
+    $('value').textContent=original?dev.threshold.toFixed(3):(level/100).toFixed(2)
+    $('sandbox').replaceChildren()
+    tile('sandbox','Stair recall',percent(tp/a.stairs))
+    tile('sandbox','Specificity',percent(1-fp/a.level))
+    tile('sandbox','Missed stair windows',count(a.stairs-tp))
+    tile('sandbox','False alerts',count(fp))
+  }
+  $('default').onclick=()=>{$('threshold').value=Math.round(dev.threshold*100);update(true)}
+  $('threshold').oninput=()=>update(false)
+  $('default').click()
+}
+function demo(model){
+  let example=model.examples[1]
+  function render(){
+    const degrees=+$('angle').value
+    const rows=StairSignal.tilt(example.values,degrees)
+    const result=StairSignal.predict(rows,model)
+    plot('accel',rows,0);plot('gyro',rows,3)
+    $('prediction').textContent=result.label
+    $('score').textContent=result.score.toFixed(4)
+    $('degrees').textContent=(degrees>0?'+':'')+degrees+'°'
+    $('marker').style.left=model.threshold*100+'%'
+    $('cutoff').textContent='Cutoff '+model.threshold.toFixed(3)
+    $('fill').style.width=result.score*100+'%'
+    $('source').textContent=example.custom?'Local file · '+example.name:'Training example · '+example.name
+    Array.from($('examples').children).forEach((b,i)=>b.setAttribute('aria-pressed',model.examples[i]===example))
+  }
+  function select(value){
+    example=value
+    $('problem').hidden=true
+    $('angle').value=0
+    render()
+  }
+  for(const item of model.examples){
+    const b=el('button',item.name)
+    b.onclick=()=>select(item)
+    $('examples').append(b)
+  }
+  $('angle').oninput=render
+  $('reset').onclick=()=>select(example)
+  $('import').onclick=()=>$('file').click()
+  $('file').onchange=async event=>{
+    const file=event.target.files[0]
+    if(!file) return
+    event.target.value=''
+    try{
+      if(file.size>200000) throw Error('Choose a single sample under 200 KB.')
+      select({custom:true,name:file.name,values:StairSignal.parseCSV(await file.text(),model.columns)})
+    }catch(e){
+      $('problem').textContent='File skipped. '+e.message
+      $('problem').hidden=false
+    }
+  }
+  $('sample').onclick=()=>{
+    const entry=example.custom?model.examples[1]:example
+    const csv=[model.columns,...entry.values].map(row=>row.join(',')).join('\r\n')
+    const a=el('a','');a.download=entry.name.toLowerCase().replaceAll(' ','-')+'.csv'
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  render()
+}
+async function start(){
+  const [model,dev,test,audit]=await Promise.all(['classifier','development','test','audit'].map(async name=>{
+    const response=await fetch('./'+name+'.json',{cache:'no-cache'})
+    if(!response.ok) throw Error('Missing data file')
+    return response.json()
+  }))
+  if([dev,test,audit].some(record=>record.model_hash!==model.sha256)) throw Error('Mismatched release')
+  evaluation(test,dev,audit)
+  demo(model)
+  $('status').hidden=true;$('loaded').hidden=false
+}
+start().catch(e=>{$('status').textContent='Unable to load this release. Refresh or open the hosted dashboard.';console.error(e)})

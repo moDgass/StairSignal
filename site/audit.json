@@ -1,0 +1,60 @@
+{
+  "pairwise_auc": 0.9999751095181203,
+  "pairs": 441936,
+  "reversed": 11,
+  "tied": 0,
+  "shared_half_windows": 0,
+  "row_order_invariant": true,
+  "model_hash": "d5d6ddb2a0c45d2d70002ea9ae0331a58beb45ecc9467072b0983b579801aaeb",
+  "rotations": [
+    {
+      "degrees": -45,
+      "roc_auc": 0.9995791245791247,
+      "recall": 0.9966329966329966,
+      "specificity": 0.9637096774193549,
+      "accuracy": 0.9848594087959625
+    },
+    {
+      "degrees": -20,
+      "roc_auc": 1.0,
+      "recall": 1.0,
+      "specificity": 0.9979838709677419,
+      "accuracy": 0.9992790194664743
+    },
+    {
+      "degrees": -10,
+      "roc_auc": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "accuracy": 1.0
+    },
+    {
+      "degrees": 0,
+      "roc_auc": 0.9999751095181202,
+      "recall": 0.9966329966329966,
+      "specificity": 0.9979838709677419,
+      "accuracy": 0.9971160778658976
+    },
+    {
+      "degrees": 10,
+      "roc_auc": 0.9998936497592411,
+      "recall": 0.9910213243546577,
+      "specificity": 0.9959677419354839,
+      "accuracy": 0.992790194664744
+    },
+    {
+      "degrees": 20,
+      "roc_auc": 0.9996040150610043,
+      "recall": 0.9854096520763187,
+      "specificity": 0.9939516129032258,
+      "accuracy": 0.9884643114635905
+    },
+    {
+      "degrees": 45,
+      "roc_auc": 0.9903289164041851,
+      "recall": 0.9337822671156004,
+      "specificity": 0.9899193548387096,
+      "accuracy": 0.9538572458543619
+    }
+  ]
+}

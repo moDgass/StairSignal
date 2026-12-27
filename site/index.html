@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Classify stair use and level walking from a 2.56-second waist-mounted phone recording, then explore how the model performs on unseen participants.">
+<meta name="theme-color" content="#f6f7f2">
+<title>StairSignal · Motion classifier</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap line">
+<div class="brand"><svg viewBox="0 0 38 36" width="38" height="36" aria-hidden="true"><rect width="38" height="36" rx="10" fill="#344ccd"/><path d="M6 26H15V18H23V10H32" fill="none" stroke="#dfff88" stroke-width="4" stroke-linejoin="round"/></svg> StairSignal</div>
+<nav><a href="#test">Results</a><a href="#lab">Threshold lab</a><a href="https://github.com/moDgass/StairSignal">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><p class="eyebrow">Wearable analytics &nbsp; / &nbsp; Motion recognition</p>
+<h1>Stairs or level ground?</h1>
+<p>Explore how 2.56 seconds of motion from a waist-mounted phone can distinguish stair travel from walking on level ground.</p></div>
+<noscript>Enable JavaScript to try the local classifier.</noscript>
+<div id="status" role="status">Loading motion samples and model…</div>
+<div id="loaded" hidden>
+<div class="line picker"><div id="examples" role="group" aria-label="Sample motion"></div>
+<div class="line actions"><button id="sample">↓ Sample CSV</button><button id="import">Open CSV</button><input type="file" id="file" accept=".csv,text/csv" hidden></div></div>
+<div role="alert" id="problem" hidden></div>
+<section class="signal">
+ <div class="trace">
+ <div class="line"><h2>Motion trace</h2><span class="mono">50 Hz &nbsp; • &nbsp; 128 samples</span></div>
+ <div id="signalLegend" class="line"><span>Acceleration · g</span><div class="keys"><span>X</span><span>Y</span><span>Z</span></div></div>
+ <svg id="accel" class="plot" viewBox="0 0 620 122" role="img" aria-label="Acceleration by axis over time"></svg>
+ <div class="line"><span>Angular velocity · rad/s</span></div>
+ <svg id="gyro" class="plot" viewBox="0 0 620 122" role="img" aria-label="Angular velocity by axis over time"></svg>
+ <div class="line axis mono"><span>0 s</span><span>0.64</span><span>1.28</span><span>1.92</span><span>2.56 s</span></div>
+ </div>
+ <div class="prediction">
+ <p class="eyebrow">Model prediction</p>
+ <h2 id="prediction" aria-live="polite"></h2>
+ <div class="line"><span>Stairs score</span><b id="score"></b></div>
+ <div id="gauge"><div id="fill"></div><i id="marker"></i></div>
+ <div class="line mono"><span>0</span><span id="cutoff"></span><span>1</span></div>
+ <p id="source"></p>
+ <label for="angle" class="line"><b>Simulate phone tilt</b><output id="degrees"></output></label>
+ <input type="range" id="angle" min="-45" max="45" value="0" step="1">
+ <div class="line"><span class="mono">−45°</span><button id="reset">Reset</button><span class="mono">+45°</span></div>
+ </div>
+</section>
+<details><summary>How to try your own data</summary>
+<p>Open the sample CSV for the column order. Provide one 128-row, 50 Hz window of walking data. Use three axes of total acceleration in g followed by three axes of angular velocity in radians per second, with the same orientation and preprocessing as UCI HAR. The model always chooses stairs or level walking. It has no stationary or running class.</p>
+<p>The browser computes features and a score locally. It never uploads the file. The built-in examples come from the training split and illustrate the interface only. The slider rotates both sensor vectors about the Y axis.</p></details>
+<section id="test">
+<p class="eyebrow">Held-out evaluation</p><h2>How well did it generalize?</h2>
+<p id="population"></p>
+<div class="metrics" id="metrics"></div>
+<div class="two">
+<div class="panel"><h3>Which windows did it miss?</h3><div id="matrix"></div><p id="misses"></p></div>
+<div class="panel"><h3>What if the phone tilts?</h3>
+<p>Accuracy with the same threshold after simulated changes in orientation.</p><div id="rotation"></div>
+<p>These rotations reuse the test recordings. A different device or wearing position could produce different results.</p></div>
+</div>
+<p id="caveat"></p>
+</section>
+<section id="lab">
+<p class="eyebrow">Training participants only</p><h2>What changes with the threshold?</h2>
+<p>Lower thresholds catch more stair windows and can flag more level walking. Adjust this control to explore grouped validation predictions. The test results above stay fixed.</p>
+<div class="two">
+<div class="panel"><label class="line" for="threshold"><b>Decision threshold</b><output id="value"></output></label>
+<input id="threshold" type="range" min="0" max="100" value="36">
+<div class="line"><span class="mono">0</span><button id="default">Restore training choice</button><span class="mono">1</span></div>
+<div class="stats" id="sandbox" aria-live="polite"></div>
+<p>The slider uses 0.01 increments. The original operating point uses the unrounded training threshold.</p></div>
+<div class="panel"><h3>Model selection</h3>
+<p>Mean ROC-AUC across training participants, with each person scored in a held-out fold.</p><div id="selection"></div>
+<p>Five folds kept each volunteer’s overlapping recordings together. The linear model ranked first on this criterion.</p></div>
+</div></section>
+</div>
+<footer><p><b>Scope</b> &nbsp; Research demonstration for known walking intervals. The controlled study included 30 volunteers aged 19–48. No clinical, fall-risk or rehabilitation outcomes were measured.</p>
+<p>Adapted from <a href="https://doi.org/10.24432/C54S4K">UCI Human Activity Recognition Using Smartphones</a> by J. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto and X. Parra. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/moDgass/StairSignal#evaluation">Methods and limitations</a></p></footer>
+</main></body></html>
