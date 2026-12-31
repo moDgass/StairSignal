@@ -6,6 +6,12 @@
 
 The target combines walking upstairs and downstairs. The comparison class is level walking. Sitting, standing and lying down are excluded so the model has to distinguish two types of motion. Use only windows already known to contain walking.
 
+## Inspect one prediction
+
+Open **What moved this score?** to see five signed contributions. These sum with the fitted intercept to the calibrated log odds of stairs. Positive values push toward stairs, negative values toward level walking. Change the tilt to see which features respond to phone orientation. Each bar combines standardized inputs and their fitted linear coefficients. Correlated measurements can offset one another.
+
+The same breakdown appears in `POST /predict` under `log_odds.intercept` and `log_odds.groups`. Applying the logistic function to their sum recovers `stairs_score`. Python and browser tests verify the calculation against the frozen model. No sensor data is sent by the browser demo.
+
 ## Evaluation
 
 | Metric | Participant-disjoint test |

@@ -44,6 +44,12 @@
  <div class="line"><span class="mono">−45°</span><button id="reset">Reset</button><span class="mono">+45°</span></div>
  </div>
 </section>
+<details class="reasons" open><summary>What moved this score?</summary>
+<p>Each bar shows how one group of measurements moved the model from its starting point. Tilt the phone to compare the same recording.</p>
+<div class="evidenceHead"><span>← Level walking</span><span>Stairs →</span></div>
+<div id="evidence"></div>
+<p id="intercept" class="mono"></p>
+</details>
 <details><summary>How to try your own data</summary>
 <p>Open the sample CSV for the column order. Provide one 128-row, 50 Hz window of walking data. Use three axes of total acceleration in g followed by three axes of angular velocity in radians per second, with the same orientation and preprocessing as UCI HAR. The model always chooses stairs or level walking. It has no stationary or running class.</p>
 <p>The browser computes features and a score locally. It never uploads the file. The built-in examples come from the training split and illustrate the interface only. The slider rotates both sensor vectors about the Y axis.</p></details>

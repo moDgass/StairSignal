@@ -87,9 +87,18 @@ const StairSignal = (() => {
   function predict(rows,model){
     const vector=features(rows)
     if(vector.length!==model.weight.length) throw Error('Unexpected model format.')
-    const margin=vector.reduce((sum,v,i)=>sum+(v-model.mean[i])/model.scale[i]*model.weight[i],model.bias)
+    const terms=vector.map((v,i)=>(v-model.mean[i])/model.scale[i]*model.weight[i])
+    const margin=terms.reduce((sum,v)=>sum+v,model.bias)
+    if(terms.length!==279) throw Error('Unexpected feature groups.')
+    const groups={}
+    let start=0
+    for(const [name,end] of [['magnitude',4],['shape',94],['frequency',164],['rhythm',234],['coordination',279]]){
+      groups[name]=model.slope*terms.slice(start,end).reduce((sum,value)=>sum+value,0)
+      start=end
+    }
+    const log_odds={intercept:model.offset+model.slope*model.bias,groups}
     const score=1/(1+Math.exp(-(model.slope*margin+model.offset)))
-    return {margin,score,label:score>=model.threshold?'Stairs':'Level walking'}
+    return {margin,score,log_odds,label:score>=model.threshold?'Stairs':'Level walking'}
   }
   return {parseCSV,tilt,predict,features}
 })()

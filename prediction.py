@@ -36,3 +36,20 @@ def frozen():
     with np.load(ARTIFACT, allow_pickle=False) as data:
         params = dict(data)
     return config,params
+
+
+# In extract() order. Each range groups complete feature blocks.
+GROUPS = (("magnitude", 0, 4), ("shape", 4, 94), ("frequency", 94, 164),
+          ("rhythm", 164, 234), ("coordination", 234, 279))
+
+
+def explain_one(vector, config, params):
+    """Additive contributions to calibrated log odds, relative to training means."""
+    if config["kind"] != "linear" or vector.shape != (GROUPS[-1][2],):
+        raise ValueError("Explanation requires the 279-feature linear model")
+    slope = config["slope"]
+    terms = (vector - params["mean"]) / params["scale"] * params["weight"] * slope
+    return {
+        "intercept": config["offset"] + slope * config["bias"],
+        "groups": {k: float(terms[a:b].sum()) for k, a, b in GROUPS},
+    }

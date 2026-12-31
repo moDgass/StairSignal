@@ -23,3 +23,12 @@ details{padding:15px 2px;color:var(--muted);font-size:14px}summary{cursor:pointe
 #rotation,#selection{margin-top:18px}#value{font:600 21px var(--mono);color:var(--blue)}#sandbox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;font-size:14px}#sandbox b{display:block;font-size:23px}footer{padding:24px 0 40px;border-top:1px solid var(--rule);margin-top:42px}footer p{color:var(--muted);font-size:14px;max-width:105ch;margin:8px 0}
 @media(max-width:850px){.signal,.two{grid-template-columns:1fr}.picker{gap:10px}.trace,.prediction{padding:22px}.metrics{grid-template-columns:1fr 1fr}.intro{padding:28px 0 20px}.prediction h2{margin-bottom:14px}}
 @media(max-width:550px){header{padding:14px 0}nav{gap:15px}nav a{font-size:13px}.brand{font-size:20px}.brand svg{width:32px}.intro p:last-child{font-size:16px}#examples{display:grid;grid-template-columns:repeat(3,1fr);width:100%}#examples button{padding:7px 3px;line-height:1.35;font-size:13px}.actions{gap:8px}.trace,.prediction,.panel{padding:17px}.trace h2{font-size:19px}.trace .mono,.trace .line,.prediction .mono{font-size:11px}.metrics{gap:8px 18px}.panel table{font-size:11px}td{padding:10px 5px;font-size:17px}#selection .bar{grid-template-columns:123px auto 60px;font-size:12px}#test,#lab{padding-top:28px}.signal{border-radius:15px}h1{font-size:38px}}
+
+.reasons{padding:18px 22px;background:white;border:1px solid var(--rule);border-radius:16px;margin-top:18px}
+.reasons summary{font-weight:750;cursor:pointer}.reasons p{font-size:14px;color:var(--muted);margin:9px 0}
+#evidence>div{display:grid;grid-template-columns:155px 1fr 62px;align-items:center;gap:12px;font-size:14px;padding:5px 0}
+#evidence span{height:14px;background:linear-gradient(90deg,#eef1f7 49.8%,#69708a 49.8% 50.2%,#eef1f7 50.2%);position:relative;border-radius:3px}
+#evidence i{height:100%;position:absolute}.positive{background:var(--blue);left:50%}.negative{background:#147367;right:50%}
+#evidence output{text-align:right;font:600 14px var(--mono)}
+.evidenceHead{display:flex;justify-content:space-between;margin:14px 74px 2px 167px;font-size:13px;color:var(--muted)}
+@media(max-width:600px){.reasons{padding:14px}#evidence>div{grid-template-columns:100px 1fr 50px;gap:6px;font-size:12px}.evidenceHead{margin:12px 0 4px}}

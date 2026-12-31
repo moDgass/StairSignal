@@ -41,6 +41,23 @@ function bar(id,name,value,label,active){
   rail.append(line); row.append(el('span',name),rail,el('b',label))
   $(id).append(row)
 }
+function explain({intercept,groups}){
+  const labels={magnitude:'Motion magnitude',shape:'Signal shape',frequency:'Frequency bands',
+    rhythm:'Repeated motion',coordination:'Axis correlations'}
+  const max=Math.max(1,...Object.values(groups).map(Math.abs))
+  const signed=v=>(v>0?'+':'')+v.toFixed(2)
+  $('evidence').replaceChildren()
+  for(const [name,value] of Object.entries(groups)){
+    const row=el('div',''), track=el('span',''), fill=el('i','')
+    fill.style.width=50*Math.abs(value)/max+'%'
+    fill.className=value<0?'negative':'positive'
+    track.append(fill)
+    row.append(el('b',labels[name]),track,el('output',signed(value)))
+    $('evidence').append(row)
+  }
+  const total=Object.values(groups).reduce((sum,x)=>sum+x,intercept)
+  $('intercept').textContent='Log odds of stairs · starting point '+signed(intercept)+' · final '+signed(total)+' · values rounded'
+}
 function evaluation(test,dev,audit){
   $('population').textContent='Tested on '+count(test.windows)+' walking windows from '+test.participants+
     ' people excluded from training. The model and threshold were frozen using '+dev.training.participants+' other volunteers.'
@@ -86,6 +103,7 @@ function demo(model){
     const rows=StairSignal.tilt(example.values,degrees)
     const result=StairSignal.predict(rows,model)
     plot('accel',rows,0);plot('gyro',rows,3)
+    explain(result.log_odds)
     $('prediction').textContent=result.label
     $('score').textContent=result.score.toFixed(4)
     $('degrees').textContent=(degrees>0?'+':'')+degrees+'°'

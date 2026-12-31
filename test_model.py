@@ -98,3 +98,22 @@ def test_web_parity():
     proc=subprocess.run(["node","-e",program],cwd=ROOT,input=json.dumps(vectors.tolist()),
                         text=True,capture_output=True,check=True)
     np.testing.assert_allclose(np.array(json.loads(proc.stdout)),extract(vectors),rtol=1e-8,atol=1e-8)
+
+
+def test_explanation_reconstructs_calibrated_scores_and_agrees_with_browser():
+    from scipy.special import expit
+    rows = []
+    for sample in samples:
+        output = client.post("/predict", json={"samples": sample.tolist(), "sample_rate_hz": 50}).json()
+        parts = output["log_odds"]
+        assert len(parts["groups"]) == 5
+        assert expit(parts["intercept"] + sum(parts["groups"].values())) == pytest.approx(output["stairs_score"])
+        rows.append(list(parts["groups"].values()))
+    if shutil.which("node"):
+        script = """
+        const signal = require('./site/model.js'), model = require('./site/classifier.json')
+        console.log(JSON.stringify(model.examples.map(x =>
+          Object.values(signal.predict(x.values,model).log_odds.groups))))
+        """
+        result = subprocess.check_output(["node", "-e", script], cwd=ROOT, text=True)
+        np.testing.assert_allclose(json.loads(result), rows, rtol=1e-8, atol=1e-8)
