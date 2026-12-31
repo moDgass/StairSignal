@@ -32,4 +32,10 @@ if __name__=="__main__":
         result = request("/predict",{"samples":example["values"],"sample_rate_hz":50})
         assert result["classification"]==label
         assert result["model"]==demo["sha256"] and isclose(result["threshold"],demo["threshold"])
-    print("Container served health status and correctly scored the three reference windows.")
+    pocket = json.loads(Path("site/pocket.json").read_text())
+    for example in pocket["examples"]:
+        result = request("/predict", {"samples": example["values"], "sample_rate_hz": 50,
+                                      "placement": "pocket"})
+        assert isclose(result["stairs_score"], example["score"], abs_tol=1e-8)
+        assert result["model"] == metadata["pocket_sha256"]
+    print("Container verified both placement models and six reference windows.")

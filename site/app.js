@@ -96,8 +96,19 @@ function evaluation(test,dev,audit){
   $('threshold').oninput=()=>update(false)
   $('default').click()
 }
-function demo(model){
-  let example=model.examples[1]
+function transfer({waist,pocket,training_people}){
+  $('transferNote').textContent='Both models scored the same '+count(pocket.windows)+' non-overlapping windows from '+
+    pocket.participants+' unseen volunteers. The second model trained on '+training_people+' other people. Compare balanced accuracy below.'
+  bar('transferBars','Waist model',waist.balanced_accuracy,percent(waist.balanced_accuracy),false)
+  bar('transferBars','Pocket model',pocket.balanced_accuracy,percent(pocket.balanced_accuracy),true)
+  for(const [k,n] of [['Pocket ROC-AUC',pocket.roc_auc.toFixed(3)],['Stair recall',percent(pocket.recall)],
+    ['Upstairs',percent(pocket.up_recall)],['Downstairs',percent(pocket.down_recall)]]) tile('splitMetrics',k,n)
+  $('pocketMisses').textContent='The pocket model missed '+pocket.fn+' of '+pocket.stairs+' stair windows and flagged '+
+    pocket.fp+' of '+pocket.level+' level windows. Its 95% participant bootstrap interval for ROC-AUC was '+
+    pocket.auc_interval.map(x=>x.toFixed(3)).join(' to ')+'. With six test volunteers, uncertainty remains.'
+}
+function demo(waist,pocket){
+  let model,example
   function render(){
     const degrees=+$('angle').value
     const rows=StairSignal.tilt(example.values,degrees)
@@ -119,10 +130,23 @@ function demo(model){
     $('angle').value=0
     render()
   }
-  for(const item of model.examples){
-    const b=el('button',item.name)
-    b.onclick=()=>select(item)
-    $('examples').append(b)
+  function choose(placement){
+    model=placement==='pocket'?pocket:waist
+    $('protocol').textContent=model===pocket?'MotionSense · 98 rotation-invariant inputs':'UCI HAR · 279 motion inputs'
+    for(const id of ['waist','pocket']) $(id).setAttribute('aria-pressed',id===placement)
+    $('examples').replaceChildren()
+    for(const item of model.examples){
+      const b=el('button',item.name)
+      b.onclick=()=>select(item)
+      $('examples').append(b)
+    }
+    select(model.examples[1])
+  }
+  for(const id of ['waist','pocket']) $(id).onclick=()=>{
+    choose(id)
+    const url=new URL(location.href)
+    url.searchParams.set('placement',id)
+    history.replaceState(null,'',url)
   }
   $('angle').oninput=render
   $('reset').onclick=()=>select(example)
@@ -133,7 +157,9 @@ function demo(model){
     event.target.value=''
     try{
       if(file.size>200000) throw Error('Choose a single sample under 200 KB.')
-      select({custom:true,name:file.name,values:StairSignal.parseCSV(await file.text(),model.columns)})
+      const active=model
+      const text=await file.text()
+      if(model===active) select({custom:true,name:file.name,values:StairSignal.parseCSV(text,model.columns)})
     }catch(e){
       $('problem').textContent='File skipped. '+e.message
       $('problem').hidden=false
@@ -146,17 +172,26 @@ function demo(model){
     a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
-  render()
+  choose(new URL(location.href).searchParams.get('placement')==='pocket'?'pocket':'waist')
 }
 async function start(){
-  const [model,dev,test,audit]=await Promise.all(['classifier','development','test','audit'].map(async name=>{
+  const [model,dev,test,audit,pocket,comparison]=await Promise.all(['classifier','development','test','audit','pocket','transfer'].map(async name=>{
     const response=await fetch('./'+name+'.json',{cache:'no-cache'})
     if(!response.ok) throw Error('Missing data file')
-    return response.json()
+    if(name!=='pocket') return response.json()
+    const text=await response.text(), result=JSON.parse(text)
+    if(globalThis.crypto?.subtle){
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
+      result.sha256=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')
+    }
+    return result
   }))
   if([dev,test,audit].some(record=>record.model_hash!==model.sha256)) throw Error('Mismatched release')
   evaluation(test,dev,audit)
-  demo(model)
+  if(comparison.waist_hash!==model.sha256 || (pocket.sha256&&comparison.pocket_hash!==pocket.sha256))
+    throw Error('Pocket release mismatch')
+  transfer(comparison)
+  demo(model,pocket)
   $('status').hidden=true;$('loaded').hidden=false
 }
 start().catch(e=>{$('status').textContent='Unable to load this release. Refresh or open the hosted dashboard.';console.error(e)})

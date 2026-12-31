@@ -53,3 +53,13 @@ def explain_one(vector, config, params):
         "intercept": config["offset"] + slope * config["bias"],
         "groups": {k: float(terms[a:b].sum()) for k, a, b in GROUPS},
     }
+
+@lru_cache(maxsize=1)
+def pocket_model():
+    payload = (HERE / "site" / "pocket.json").read_bytes()
+    digest = json.loads((HERE / "site" / "transfer.json").read_text())["pocket_hash"]
+    if sha256(payload).hexdigest() != digest:
+        raise ValueError("Pocket model integrity check failed")
+    model = json.loads(payload)
+    model["sha256"] = digest
+    return model, {key: np.array(model[key]) for key in ("mean", "scale", "weight")}

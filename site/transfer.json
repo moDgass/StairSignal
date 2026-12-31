@@ -1,0 +1,59 @@
+{
+  "waist_hash": "d5d6ddb2a0c45d2d70002ea9ae0331a58beb45ecc9467072b0983b579801aaeb",
+  "pocket_hash": "9f278ec1b57f8c91c9e132f9c5b2d407c47f58eeacbf4fac733099bf67ad30d3",
+  "source_hash": "bc632abddbb1e92db31daa7b740710bc8f756f90febe385e6f1dc32ff8d92285",
+  "training_people": 18,
+  "test_people": 6,
+  "waist": {
+    "participants": 6,
+    "windows": 1179,
+    "stairs": 525,
+    "level": 654,
+    "roc_auc": 0.533598369011213,
+    "average_precision": 0.48574657358574835,
+    "mean_person_auc": 0.5023841513296793,
+    "min_person_auc": 0.10645308924485122,
+    "tn": 541,
+    "fp": 113,
+    "fn": 429,
+    "tp": 96,
+    "accuracy": 0.5402883799830365,
+    "balanced_accuracy": 0.505037134119703,
+    "precision": 0.45933014354066987,
+    "recall": 0.18285714285714286,
+    "specificity": 0.827217125382263,
+    "up_recall": 0.08247422680412371,
+    "down_recall": 0.3076923076923077,
+    "brier": 0.415639380958998,
+    "auc_interval": [
+      0.3144240132897978,
+      0.7144433826819863
+    ]
+  },
+  "pocket": {
+    "participants": 6,
+    "windows": 1179,
+    "stairs": 525,
+    "level": 654,
+    "roc_auc": 0.9718974807048202,
+    "average_precision": 0.9633376514877521,
+    "mean_person_auc": 0.977268260553676,
+    "min_person_auc": 0.949031600407747,
+    "tn": 643,
+    "fp": 11,
+    "fn": 75,
+    "tp": 450,
+    "accuracy": 0.9270568278201866,
+    "balanced_accuracy": 0.9201616426387068,
+    "precision": 0.9761388286334056,
+    "recall": 0.8571428571428571,
+    "specificity": 0.9831804281345565,
+    "up_recall": 0.9381443298969072,
+    "down_recall": 0.7564102564102564,
+    "brier": 0.05785036190034388,
+    "auc_interval": [
+      0.9578780209900687,
+      0.9870672671684148
+    ]
+  }
+}

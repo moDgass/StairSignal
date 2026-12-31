@@ -6,3 +6,7 @@
 !data.py
 !prediction.py
 !api.py
+!site/
+site/*
+!site/pocket.json
+!site/transfer.json

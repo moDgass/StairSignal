@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Classify stair use and level walking from a 2.56-second waist-mounted phone recording, then explore how the model performs on unseen participants.">
+<meta name="description" content="Classify stair use and level walking from a 2.56-second phone recording at the waist or in a front pocket, then explore how the model performs on unseen participants.">
 <meta name="theme-color" content="#f6f7f2">
 <title>StairSignal · Motion classifier</title>
 <link rel="stylesheet" href="style.css">
@@ -16,10 +16,14 @@
 <main class="wrap">
 <div class="intro"><p class="eyebrow">Wearable analytics &nbsp; / &nbsp; Motion recognition</p>
 <h1>Stairs or level ground?</h1>
-<p>Explore how 2.56 seconds of motion from a waist-mounted phone can distinguish stair travel from walking on level ground.</p></div>
+<p>Explore how 2.56 seconds of motion from a phone can distinguish stair travel from walking on level ground.</p></div>
 <noscript>Enable JavaScript to try the local classifier.</noscript>
 <div id="status" role="status">Loading motion samples and model…</div>
 <div id="loaded" hidden>
+<div id="placement" class="line">
+ <div><p class="eyebrow">Where was the phone?</p><p id="protocol"></p></div>
+ <div role="group" aria-label="Phone placement"><button id="waist">At the waist</button><button id="pocket">Front pocket</button></div>
+</div>
 <div class="line picker"><div id="examples" role="group" aria-label="Sample motion"></div>
 <div class="line actions"><button id="sample">↓ Sample CSV</button><button id="import">Open CSV</button><input type="file" id="file" accept=".csv,text/csv" hidden></div></div>
 <div role="alert" id="problem" hidden></div>
@@ -51,10 +55,19 @@
 <p id="intercept" class="mono"></p>
 </details>
 <details><summary>How to try your own data</summary>
-<p>Open the sample CSV for the column order. Provide one 128-row, 50 Hz window of walking data. Use three axes of total acceleration in g followed by three axes of angular velocity in radians per second, with the same orientation and preprocessing as UCI HAR. The model always chooses stairs or level walking. It has no stationary or running class.</p>
+<p>Open the sample CSV for the column order. Provide one 128-row, 50 Hz window of walking data. Use three axes of total acceleration in g followed by three axes of angular velocity in radians per second, and choose the matching placement. Waist mode follows UCI HAR. Pocket mode uses MotionSense acceleration including gravity and rotation rate. The model always chooses stairs or level walking. It has no stationary or running class.</p>
 <p>The browser computes features and a score locally. It never uploads the file. The built-in examples come from the training split and illustrate the interface only. The slider rotates both sensor vectors about the Y axis.</p></details>
+<section class="panel" id="transfer">
+ <p class="eyebrow">Same recordings · two models</p><h2>What changes in a front pocket?</h2>
+ <p id="transferNote"></p>
+ <div id="transferBars"></div>
+ <div id="splitMetrics" class="metrics"></div>
+ <p id="pocketMisses"></p>
+ <p>Try tilting a pocket recording. Rotating the axes leaves the model’s motion magnitudes and gravity projections unchanged. The two studies also differ in device, preprocessing and participants, so placement alone cannot explain the difference.</p>
+ <a href="transfer.json">Download both results ↗</a>
+</section>
 <section id="test">
-<p class="eyebrow">Held-out evaluation</p><h2>How well did it generalize?</h2>
+<p class="eyebrow">Waist model · UCI HAR</p><h2>How well did it generalize?</h2>
 <p id="population"></p>
 <div class="metrics" id="metrics"></div>
 <div class="two">
@@ -66,7 +79,7 @@
 <p id="caveat"></p>
 </section>
 <section id="lab">
-<p class="eyebrow">Training participants only</p><h2>What changes with the threshold?</h2>
+<p class="eyebrow">Waist model · Training participants only</p><h2>What changes with the threshold?</h2>
 <p>Lower thresholds catch more stair windows and can flag more level walking. Adjust this control to explore grouped validation predictions. The test results above stay fixed.</p>
 <div class="two">
 <div class="panel"><label class="line" for="threshold"><b>Decision threshold</b><output id="value"></output></label>
@@ -79,6 +92,7 @@
 <p>Five folds kept each volunteer’s overlapping recordings together. The linear model ranked first on this criterion.</p></div>
 </div></section>
 </div>
-<footer><p><b>Scope</b> &nbsp; Research demonstration for known walking intervals. The controlled study included 30 volunteers aged 19–48. No clinical, fall-risk or rehabilitation outcomes were measured.</p>
-<p>Adapted from <a href="https://doi.org/10.24432/C54S4K">UCI Human Activity Recognition Using Smartphones</a> by J. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto and X. Parra. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/moDgass/StairSignal#evaluation">Methods and limitations</a></p></footer>
+<footer><p><b>Scope</b> &nbsp; Research demonstration for known walking intervals. The waist study included 30 volunteers aged 19–48. No clinical, fall-risk or rehabilitation outcomes were measured.</p>
+<p>Adapted from <a href="https://doi.org/10.24432/C54S4K">UCI Human Activity Recognition Using Smartphones</a> by J. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto and X. Parra. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/moDgass/StairSignal#evaluation">Methods and limitations</a></p>
+<p>Front-pocket recordings adapted from <a href="https://github.com/mmalekzadeh/motion-sense">MotionSense</a> by M. Malekzadeh and colleagues · <a href="motionsense-license.txt">MIT license</a></p></footer>
 </main></body></html>

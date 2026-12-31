@@ -22,3 +22,13 @@ test('constant or invalid readings are refused',()=>{
   assert.throws(()=>signal.features(Array(128).fill(Array(6).fill(0))))
   assert.throws(()=>signal.features(Array(128).fill(Array(6).fill(NaN))))
 })
+
+test('pocket scores match Python and survive a change of axes',()=>{
+  const pocket=require('./site/pocket.json')
+  for(const example of pocket.examples){
+    for(const angle of [-45,0,31,90]){
+      const result=signal.predict(signal.tilt(example.values,angle),pocket)
+      assert.ok(Math.abs(example.score-result.score)<1e-8)
+    }
+  }
+})

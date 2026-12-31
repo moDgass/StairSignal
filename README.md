@@ -6,13 +6,30 @@
 
 The target combines walking upstairs and downstairs. The comparison class is level walking. Sitting, standing and lying down are excluded so the model has to distinguish two types of motion. Use only windows already known to contain walking.
 
+## Does a waist model work in a pocket?
+
+[Try front-pocket mode](https://modgass.github.io/StairSignal/?placement=pocket) · [Paired evaluation](site/transfer.json) · [Reproduce the study](pocket.py)
+
+On the **same 1,179 front-pocket windows** from six unseen people, the original model missed 429 of 525 stair windows. A second classifier trained on 18 other pocket users missed 75. Select the placement to load its model and examples. The local API accepts `"placement": "pocket"` in the JSON request. Omitting it keeps the original waist model.
+
+| Model on pocket recordings | ROC-AUC | Balanced accuracy | Stair recall | Specificity |
+|---|---:|---:|---:|---:|
+| Frozen UCI waist model | 0.534 | 50.50% | 18.29% | 82.72% |
+| MotionSense pocket model | **0.972** | **92.02%** | **85.71%** | **98.32%** |
+
+The pocket classifier caught 93.8% of upstairs windows and 75.6% of downstairs windows. Its participant bootstrap 95% interval for AUC is 0.958–0.987. Six volunteers give limited information about new users. The device, people and preprocessing also changed between studies. This comparison measures transfer across protocols and cannot isolate placement.
+
+Run `python pocket.py` to verify the archive and rebuild both pocket artifacts. [MotionSense](https://github.com/mmalekzadeh/motion-sense/tree/261cb0d60611a049ab38127738e42cc510ed50f4) by Mohammad Malekzadeh and colleagues supplies 216 walking and stair trials from 24 participants, recorded at 50 Hz. [License](site/motionsense-license.txt). The script adds gravity to user acceleration, pairs it with rotation rate and cuts non-overlapping 128-sample windows separately within each trial. It drops incomplete tails and rejects gaps. Only three short training examples accompany the weights.
+
+Every fourth participant by ID is reserved for testing. The remaining 18 supply all model fitting, scaling, grouped out-of-fold score calibration and threshold selection. The fixed logistic model uses 98 measurements of the norms of the two vectors, vertical and horizontal acceleration, and correlations between those signals. A common rigid rotation of the axes preserves them. Unused inputs in the shared 279-feature layout have zero coefficients. Test and training recordings are checked for exact overlap.
+
 ## Inspect one prediction
 
 Open **What moved this score?** to see five signed contributions. These sum with the fitted intercept to the calibrated log odds of stairs. Positive values push toward stairs, negative values toward level walking. Change the tilt to see which features respond to phone orientation. Each bar combines standardized inputs and their fitted linear coefficients. Correlated measurements can offset one another.
 
 The same breakdown appears in `POST /predict` under `log_odds.intercept` and `log_odds.groups`. Applying the logistic function to their sum recovers `stairs_score`. Python and browser tests verify the calculation against the frozen model. No sensor data is sent by the browser demo.
 
-## Evaluation
+## Waist model evaluation
 
 | Metric | Participant-disjoint test |
 |---|---:|
@@ -35,7 +52,7 @@ The model correctly classified 1,383 windows at a fixed threshold of 0.362012. R
 
 As an exploratory check, rotating both measured vectors by +45° about the Y axis reduced accuracy to **95.39%** and recall to **93.38%**. This mathematical perturbation does not recreate carrying a phone in a pocket or using another device. No health outcomes, safety risk or clinical decisions are inferred.
 
-## Training and leakage controls
+## Waist model training and leakage controls
 
 1. Verify both archive checksums. Load the original UCI training split. Among its 21 participants, keep the 3,285 walking windows. The evaluation script separately opens the test split.
 2. Build each row from that window alone. Features include acceleration and rotation magnitudes, a local gravity projection, quantiles, derivatives, spectral power, autocorrelation and cross-axis correlation. Subject IDs, activity labels, recording order and UCI’s precomputed feature table are excluded.
